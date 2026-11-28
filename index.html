@@ -1,1 +1,309 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Room Dashboard</title><script src="https://cdn.jsdelivr.net/npm/apexcharts"></script><style>:root{--bg:#070c17;--p:#0b1424;--p2:#111d33;--line:#233150;--t:#eef1fa;--d:#9aa6c4;--a:#f2a93b;--c:#4fb3c9;--g:#5fbf8f;--r:#e0665a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(800px 400px at 5% 0,rgba(242,169,59,.1),transparent),var(--bg);color:var(--t);font-family:Segoe UI,Arial}.wrap{max-width:1500px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}.ey{color:var(--a);font-size:12px;letter-spacing:.16em;text-transform:uppercase}h1{margin:5px 0;font-size:38px}h1 span{color:var(--a)}.sub{color:var(--d);font-size:12px}.filters{display:flex;gap:8px;flex-wrap:wrap}select{background:var(--p2);color:var(--t);border:1px solid var(--line);border-radius:7px;padding:9px}.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}.k,.card{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:11px;padding:16px}.k{border-left:3px solid var(--x)}.lab{font-size:11px;color:var(--d);text-transform:uppercase}.val{font-size:34px;font-weight:800;margin:7px 0}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-bottom:14px}.head{display:flex;justify-content:space-between;align-items:baseline}.head h2{font-size:21px;margin:0 0 10px}.olgrid,.npsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.mini{background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer}.mini b{font-size:23px}.stars{color:var(--a);font-size:20px}.off{color:#34405d}.comments{margin-top:10px;padding:10px;background:var(--p2);border:1px solid var(--line);border-radius:8px}.chip{display:inline-block;margin:4px;padding:6px 9px;background:#182642;border:1px solid var(--line);border-radius:999px;font-size:12px}.heat{overflow:auto}.heat table{width:100%;min-width:720px;border-spacing:4px}.heat th{color:var(--d)}.heat td{text-align:center;height:45px;border-radius:5px}.day{text-align:left!important}.tw{max-height:440px;overflow:auto}table.rank{width:100%;border-collapse:collapse;font-size:13px}table.rank th{position:sticky;top:0;background:var(--p2);color:var(--d);text-align:left;padding:9px}table.rank td{padding:9px;border-bottom:1px solid var(--line)}.num{text-align:right}.badge{padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--d);font-size:11px}.error{padding:40px;color:var(--t)}@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.olgrid,.npsgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.wrap{padding:12px}}</style></head><body><div class="wrap" id="app"><header><div><div class="ey">CD Mercado Central · Distribución OLS</div><h1>Team Room <span>KPI Dashboard</span></h1><div class="sub" id="updated">Cargando datos...</div></div><div class="filters"><select id="month"></select><select id="ol"><option value="ALL">Todos los OL</option><option>TL</option><option>ST</option><option>RDV</option><option>TOL</option></select><select id="type"><option value="ALL">Todo el personal</option><option>Chofer</option><option>Ayudante</option><option>Agencia</option></select></div></header><section class="kpis"><div class="k" style="--x:var(--a)"><div class="lab">Asistencia</div><div class="val" id="ka">-</div><div class="sub">Personas de nómina alcanzadas</div></div><div class="k" style="--x:var(--g)"><div class="lab">Cobertura mensual</div><div class="val" id="kc">-</div><div class="sub">Al menos una asistencia</div></div><div class="k" style="--x:var(--c)"><div class="lab">Participación semanal</div><div class="val" id="kad">-</div><div class="sub">Semanas cubiertas / 4</div></div><div class="k" style="--x:#8d7bd8"><div class="lab">NPS Team Room</div><div class="val" id="kn">-</div><div class="sub">Promotores menos detractores</div></div><div class="k" style="--x:var(--r)"><div class="lab">Sin asistencia</div><div class="val" id="ks">-</div><div class="sub">Personas sin participación</div></div></section><section class="grid"><div class="card"><div class="head"><h2>Asistencia por OL</h2><span class="sub">% sobre nómina</span></div><div id="chart"></div></div><div class="card"><div class="head"><h2>Adherencia por OL</h2><span class="sub">3 Team Rooms por semana</span></div><div class="olgrid" id="olcards"></div></div></section><section class="card" style="margin-bottom:14px"><div class="head"><h2>NPS y valoración por OL</h2><span class="sub">Seleccioná un OL para ver comentarios</span></div><div class="npsgrid" id="npscards"></div><div class="comments"><div class="sub" id="ctitle">Principales comentarios</div><div id="cbody"></div></div></section><section class="card" style="margin-bottom:14px"><div class="head"><h2>Heatmap · Día vs OL</h2><span class="sub">Cantidad de jornadas</span></div><div class="heat" id="heat"></div></section><section class="card"><div class="head"><h2>Participación mensual por persona</h2><span class="sub">1 semana = 25% · 4 semanas = 100%</span></div><div class="tw"><table class="rank"><thead><tr><th>#</th><th>Nombre</th><th>OL</th><th>Tipo</th><th class="num">Semanas</th><th class="num">Participación</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table></div></section></div><script>let DATA,chart,sel='TL';const pct=x=>Math.round(Number(x)||0)+'%',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function load(first=false){try{let r=await fetch('teamroom-data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);DATA=await r.json();updated.textContent='Actualizado '+DATA.actualizacion;if(first){month.innerHTML=DATA.meses.map(m=>`<option ${m===DATA.defaultMonth?'selected':''}>${m}</option>`).join('');month.onchange=render;ol.onchange=render;type.onchange=render}render()}catch(e){if(first)app.innerHTML=`<div class="error"><h2>No se pudo cargar teamroom-data.json</h2><p>Subí este HTML en la misma carpeta que el JSON.</p><pre>${esc(e)}</pre></div>`}}function data(){let d=DATA.byMonth[month.value],ov=ol.value,tv=type.value,ops=ov==='ALL'?d.operadores:d.operadores.filter(x=>x.ol===ov),people=d.choferes.filter(x=>(ov==='ALL'||x.ol===ov)&&(tv==='ALL'||x.tipo===tv)),covered=people.filter(x=>x.semanasConAsistencia>0).length,adh=people.length?people.reduce((a,x)=>a+x.participacion,0)/people.length:0,base=ov==='ALL'?d.kpis:ops[0];return{...d,operadores:ops,choferes:people,kpis:{...base,asistencia:people.length?covered/people.length*100:0,cobertura:people.length?covered/people.length*100:0,adherencia:adh,sinAsistencia:people.length-covered}}}function stars(v){let n=Math.round(Number(v)||0);return'<span class="stars">'+[1,2,3,4,5].map(i=>i<=n?'★':'<span class="off">★</span>').join('')+'</span>'}function render(){let d=data(),k=d.kpis;ka.textContent=pct(k.asistencia);kc.textContent=pct(k.cobertura);kad.textContent=pct(k.adherencia);kn.textContent=(k.nps>0?'+':'')+(k.nps??'s/d');ks.textContent=k.sinAsistencia;drawChart(d);olcards.innerHTML=d.operadores.map(x=>`<div class="mini"><div class="lab">${x.ol}</div><b>${pct(x.adherencia)}</b><div class="sub">${x.teamrooms} jornadas · NPS ${(x.nps>0?'+':'')+(x.nps??'s/d')}</div></div>`).join('');npscards.innerHTML=d.operadores.map(x=>`<div class="mini" onclick="comments('${x.ol}')"><div class="lab">${x.ol}</div>${stars(x.rating)}<div><b>${x.rating??'s/d'} / 5</b></div><div class="sub">NPS ${(x.nps>0?'+':'')+(x.nps??'s/d')}</div></div>`).join('');if(!d.operadores.some(x=>x.ol===sel))sel=d.operadores[0]?.ol||'TL';comments(sel,d);heatmap(d);drivers(d)}function drawChart(d){chart?.destroy();chart=new ApexCharts(document.querySelector('#chart'),{chart:{type:'bar',height:290,toolbar:{show:false},background:'transparent'},theme:{mode:'dark'},series:[{data:d.operadores.map(x=>x.asistencia)}],colors:['#4fb3c9'],xaxis:{categories:d.operadores.map(x=>x.ol)},yaxis:{min:0,max:100,labels:{formatter:v=>v+'%'}},dataLabels:{enabled:true,formatter:v=>v+'%'},grid:{borderColor:'#233150'},legend:{show:false}});chart.render()}function comments(o,d=data()){sel=o;ctitle.textContent='Principales comentarios · '+o;let a=d.comentarios.filter(x=>x.ol===o).slice(0,8);cbody.innerHTML=a.length?a.map(x=>`<span class="chip">${stars(x.rating)} ${esc(x.texto)}</span>`).join(''):'<span class="sub">Sin comentarios relevantes.</span>'}function heatmap(d){let days=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],mx=Math.max(1,...days.flatMap(x=>d.heatmap[x]||[]));heat.innerHTML=`<table><tr><th>Día</th>${d.heatCols.map(x=>`<th>${x}</th>`).join('')}</tr>${days.map(day=>`<tr><td class="day">${day}</td>${(d.heatmap[day]||[]).map(v=>`<td style="background:${v===0?'#111d33':v/mx<.5?'#244e61':'#4fb3c9'}">${v||''}</td>`).join('')}</tr>`).join('')}</table>`}function drivers(d){let a=[...d.choferes].sort((x,y)=>y.participacion-x.participacion||x.nombre.localeCompare(y.nombre));rows.innerHTML=a.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.nombre)}</td><td><span class="badge">${x.ol}</span></td><td>${esc(x.tipo)}</td><td class="num">${x.semanasConAsistencia} de 4</td><td class="num"><b>${x.participacion}%</b></td><td><span class="badge" style="color:${x.participacion===100?'#5fbf8f':'#f2a93b'}">${x.participacion===100?'OK':'Pendiente'}</span></td></tr>`).join('')}load(true);setInterval(()=>load(false),60000);</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero Team Room · CD Mercado Central</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#070c17;--p:#0b1424;--p2:#111d33;--p3:#182642;--line:#233150;--t:#eef1fa;--d:#9aa6c4;--a:#f2a93b;--c:#4fb3c9;--g:#5fbf8f;--r:#e0665a;--o:#e8894a;
+--rdv:#4f8ff7;--tl:#f2a93b;--st:#4fc9a9;--tol:#b18cf5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(900px 420px at 4% 0,rgba(242,169,59,.09),transparent),var(--bg);color:var(--t);font:13px/1.45 "Segoe UI",Arial,sans-serif;min-width:1180px}
+.wrap{max-width:1680px;margin:0 auto;padding:14px 20px 28px}
+header{position:sticky;top:0;z-index:20;background:rgba(7,12,23,.94);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.ey{color:var(--a);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:2px 0 0;font-size:26px;line-height:1.1}h1 span{color:var(--a)}
+.sub{color:var(--d);font-size:11px;margin-top:3px}
+.filters{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--d);text-transform:uppercase;letter-spacing:.05em}
+select,input[type=search]{background:var(--p2);color:var(--t);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:13px "Segoe UI",Arial;height:34px}
+.btn{height:34px;border-radius:7px;border:1px solid var(--line);background:var(--p3);color:var(--t);font:600 12px "Segoe UI",Arial;padding:0 12px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--a);color:#1a1205;border-color:var(--a)}
+.btn:hover{border-color:var(--a)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}
+.k{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--line);border-left:3px solid var(--x,var(--a));border-radius:10px;padding:10px 12px}
+.lab{font-size:10px;color:var(--d);text-transform:uppercase;letter-spacing:.06em}
+.val{font-size:27px;font-weight:800;margin:3px 0 1px;white-space:nowrap}
+.det{font-size:11px;color:var(--d)}
+.row{display:grid;gap:10px;margin-bottom:10px}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.head h2{font-size:15px;margin:0}.head small{color:var(--d);font-size:11px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:6px 0}
+.bar .n{font-weight:700}.bar .tr{height:20px;background:var(--p3);border-radius:5px;overflow:hidden;position:relative;display:flex}
+.bar .f{height:100%}.bar .p{text-align:right;font-weight:700;white-space:nowrap}.bar .p small{display:block;font-weight:400;color:var(--d);font-size:10px}
+.seg{display:flex;height:100%;width:100%}.seg div{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#0b1424;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--d);font-weight:600;font-size:11px;background:var(--p2);position:sticky;top:0;z-index:1}
+.num{text-align:right;font-variant-numeric:tabular-nums}.c{text-align:center}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--d);margin-top:6px}
+.big{font-size:40px;font-weight:800;line-height:1}.stars{color:var(--a);font-size:18px;letter-spacing:1px}.off{color:#34405d}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chip{padding:4px 8px;background:var(--p3);border:1px solid var(--line);border-radius:999px;font-size:11px}.chip b{color:var(--a);margin-left:4px}
+.chip.bad b{color:var(--r)}
+.wk td.cell{text-align:center;font-weight:700;border-radius:4px}
+.ok{background:rgba(95,191,143,.22);color:#9de2bd}.mid{background:rgba(242,169,59,.2);color:#f6cf8c}.low{background:rgba(232,137,74,.22);color:#f3b48a}.zero{background:rgba(224,102,90,.25);color:#f3a49b}.na{color:#56627f}
+.tag{padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700}
+.tw{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:8px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.pill{display:inline-flex;background:var(--p3);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
+.pill button{border:0;background:transparent;color:var(--d);font:600 12px "Segoe UI",Arial;padding:5px 10px;border-radius:6px;cursor:pointer}
+.pill button[aria-pressed=true]{background:var(--a);color:#1a1205}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{background:var(--p3);border:1px solid var(--line);border-radius:8px;padding:8px}
+.mini b{font-size:19px}
+.vbars{display:flex;align-items:flex-end;gap:6px;height:96px;margin-top:6px;border-bottom:1px solid var(--line)}
+.vbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--d);height:100%}
+.vbars i{display:block;width:100%;max-width:36px;background:var(--c);border-radius:4px 4px 0 0}
+.vlab{display:flex;gap:6px}.vlab span{flex:1;text-align:center;font-size:10px;color:var(--d)}
+.msg{font-size:12px;margin-left:6px}
+.foot{color:var(--d);font-size:11px;margin-top:10px}
+.loading{padding:60px;text-align:center;color:var(--d);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="ey">CD Mercado Central · Distribución</div>
+    <h1>Tablero <span>Team Room</span></h1>
+    <div class="sub" id="sub">Cargando base…</div>
+  </div>
+  <div class="filters">
+    <label for="fMes">Mes<select id="fMes"></select></label>
+    <label for="fSem">Semana<select id="fSem"></select></label>
+    <label for="fOl">Operador<select id="fOl"><option value="">Todos</option><option>RDV</option><option>TL</option><option>ST</option><option>TOL</option></select></label>
+    <label for="fCont">Contratación<select id="fCont"><option value="">Todas</option><option>Efectivo</option><option>Agencia</option></select></label>
+    <label for="fCat">Categoría<select id="fCat"><option value="">Todas</option><option>Chofer</option><option>Ayudante</option></select></label>
+    <button class="btn pri" id="bAsis" type="button">Cargar asistencia</button>
+    <button class="btn" id="bNom" type="button">Cargar nómina</button>
+    <button class="btn" id="bReset" type="button" title="Volver a la base publicada en el repositorio">Base publicada</button>
+    <input type="file" id="iAsis" accept=".xlsx,.xls,.csv" hidden>
+    <input type="file" id="iNom" accept=".xlsx,.xls,.csv" hidden>
+  </div>
+</header>
+<div id="app"><div class="loading">Cargando base de asistencia…</div></div>
+<div class="foot" id="foot"></div>
+</div>
+
+<script>
+{
+const OLS=['RDV','TL','ST','TOL'];
+const OLN={RDV:'Río de las Vueltas',TL:'Transporte Levon',ST:'Special Truck',TOL:'Transporte Online'};
+const COL={RDV:'var(--rdv)',TL:'var(--tl)',ST:'var(--st)',TOL:'var(--tol)'};
+const CRON={RDV:[1,3,6],TL:[1,3,6],ST:[1,4,6],TOL:[1,3,6]};          // 1=lun … 6=sáb
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const LS_A='tbtr_asis_v2', LS_N='tbtr_nom_v2';
+let REG=[],NOM=[],NOMI={},SRC_A='',SRC_N='',VIEW='todos',SORTK='nom',SORTD=1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>isFinite(x)?(x*100).toFixed(1).replace('.',',')+'%':'—';
+const fmt=n=>isFinite(n)?Number(n).toLocaleString('es-AR'):'—';
+const f2=x=>isFinite(x)?x.toFixed(2).replace('.',','):'—';
+const mmss=s=>isFinite(s)?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'—';
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const P2=n=>String(n).padStart(2,'0');
+const isoD=d=>`${d.getFullYear()}-${P2(d.getMonth()+1)}-${P2(d.getDate())}`;
+const D=s=>new Date(s+'T12:00:00');
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return isoD(d)};
+const monday=s=>{const d=D(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d)};
+const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const lastDay=m=>`${m}-${P2(new Date(+m.slice(0,4),+m.slice(5),0).getDate())}`;
+
+// ---------- lectura de archivos ----------
+function cellIso(v){
+  if(typeof v==='number'){const p=XLSX.SSF.parse_date_code(v);if(!p)return null;return`${p.y}-${P2(p.m)}-${P2(p.d)}T${P2(p.H)}:${P2(p.M)}:${P2(Math.floor(p.S))}`}
+  if(v instanceof Date&&!isNaN(v))return`${isoD(v)}T${P2(v.getHours())}:${P2(v.getMinutes())}:${P2(v.getSeconds())}`;
+  const s=String(v??'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?[ T]*(\d{1,2})?:?(\d{2})?:?(\d{2})?/);
+  if(m){const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${P2(m[2])}-${P2(m[1])}T${P2(m[4]||0)}:${P2(m[5]||0)}:${P2(m[6]||0)}`}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T]?(\d{2})?:?(\d{2})?:?(\d{2})?/);if(m)return`${m[1]}-${m[2]}-${m[3]}T${m[4]||'00'}:${m[5]||'00'}:${m[6]||'00'}`;
+  return null;
+}
+function durSec(v){
+  if(v===''||v==null)return NaN;
+  if(typeof v==='number')return v<1?Math.round(v*86400):Math.round(v*60);
+  const s=String(v).trim();const m=s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[.,]\d+)?$/);
+  if(m)return m[3]!==undefined?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]);
+  const x=parseFloat(s.replace(',','.'));return isFinite(x)?Math.round(x*60):NaN;
+}
+const OLMAP=v=>{const n=norm(v);if(n==='rdv'||n.includes('vuelta'))return'RDV';if(n==='tl'||n.includes('levon'))return'TL';if(n==='st'||n.includes('truck'))return'ST';if(n==='tol'||n.includes('online')||n.includes('on line'))return'TOL';return null};
+function sheetRows(buf){const wb=XLSX.read(buf,{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:true})}
+function keyOf(keys,...ws){return keys.find(k=>ws.some(w=>norm(k).includes(w)))}
+function parseAsis(json){
+  if(!json.length)throw new Error('el archivo no tiene filas');
+  const ks=Object.keys(json[0]);
+  const K={ini:keyOf(ks,'inicio'),ol:keyOf(ks,'operador'),dni:keyOf(ks,'dni'),cal:keyOf(ks,'califica','calificacion'),com:keyOf(ks,'comentario'),dur:keyOf(ks,'tiempo','duracion')};
+  const req={ini:'Hora de inicio',ol:'Operador logístico',dni:'DNI',cal:'Califica la team room'};
+  const falta=Object.keys(req).filter(k=>!K[k]);if(falta.length)throw new Error('faltan columnas: '+falta.map(k=>req[k]).join(', '));
+  const out=[];let bad=0;
+  for(const r of json){const ini=cellIso(r[K.ini]),ol=OLMAP(r[K.ol]),cal=parseInt(r[K.cal],10),dni=String(r[K.dni]??'').replace(/\D/g,'');
+    if(!ini||!ol||!(cal>=1&&cal<=5)||!dni){bad++;continue}
+    out.push({ini,d:ini.slice(0,10),ol,dni,cal,com:K.com?(String(r[K.com]).trim()||'Sin comentario'):'Sin comentario',dur:K.dur?durSec(r[K.dur]):NaN})}
+  return{out,bad};
+}
+function parseNom(json){
+  if(!json.length)throw new Error('el archivo no tiene filas');
+  const ks=Object.keys(json[0]);
+  const K={ol:keyOf(ks,'operador'),dni:keyOf(ks,'dni'),nom:keyOf(ks,'apellido','nombre'),cat:keyOf(ks,'categoria'),cont:keyOf(ks,'contrat')};
+  const falta=['ol','dni','nom','cat','cont'].filter(k=>!K[k]);if(falta.length)throw new Error('faltan columnas: '+falta.join(', '));
+  const out=[];
+  for(const r of json){const ol=OLMAP(r[K.ol]);if(!ol)continue;const dni=String(r[K.dni]??'').replace(/\D/g,'');const t=s=>{s=norm(s);return s.charAt(0).toUpperCase()+s.slice(1)};
+    out.push({ol,dni:dni||('SD-'+out.length),nom:String(r[K.nom]).trim(),cat:t(r[K.cat]),cont:t(r[K.cont])})}
+  return out;
+}
+function setNom(n){NOM=n;NOMI={};NOM.forEach(p=>NOMI[p.dni]=p)}
+
+// ---------- filtros ----------
+function months(){return[...new Set(REG.map(r=>r.d.slice(0,7)))].sort()}
+function maxDate(){let m='';for(const r of REG)if(r.d>m)m=r.d;return m}
+function weeksOf(m){const a=m+'-01',b=lastDay(m)<maxDate()?lastDay(m):maxDate();const W=[];let w=monday(a);while(w<=b){if(addD(w,5)>=a)W.push(w);w=addD(w,7)}return W}
+function buildFilters(){
+  const ms=months(),s=$('fMes'),v=s.value;
+  s.innerHTML=ms.map(m=>`<option value="${m}">${MESES[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');
+  s.value=ms.includes(v)?v:ms[ms.length-1];buildWeeks();
+}
+function buildWeeks(){const W=weeksOf($('fMes').value),s=$('fSem'),v=s.value;s.innerHTML=W.map(w=>`<option value="${w}">${ddmm(w)} al ${ddmm(addD(w,5))}</option>`).join('');const hoy=monday(isoD(new Date()));s.value=W.includes(v)?v:(W.includes(hoy)?hoy:W[W.length-1])}
+const pOk=p=>(!$('fCont').value||p.cont===$('fCont').value)&&(!$('fCat').value||p.cat===$('fCat').value);
+function people(){const o=$('fOl').value;return NOM.filter(p=>(!o||p.ol===o)&&pOk(p))}
+function rowsF(fromD,toD){const o=$('fOl').value,fc=$('fCont').value,fk=$('fCat').value;
+  return REG.filter(r=>r.d>=fromD&&r.d<=toD&&(!o||r.ol===o)&&(!(fc||fk)||(NOMI[r.dni]&&pOk(NOMI[r.dni]))))}
+function sessions(fromD,toD){const S={};for(const r of REG){if(r.d<fromD||r.d>toD)continue;const k=r.ol+'|'+r.d;if(!S[k])S[k]={ol:r.ol,d:r.d,dur:r.dur};else if(!isFinite(S[k].dur)&&isFinite(r.dur))S[k].dur=r.dur}return Object.values(S)}
+function programadas(ol,a,b){let n=0,d=a;while(d<=b){if(CRON[ol].includes(D(d).getDay()))n++;d=addD(d,1)}return n}
+
+// ---------- render ----------
+function render(){
+  if(!REG.length){$('app').innerHTML='<div class="loading">No hay datos. Cargá la base de asistencia.</div>';return}
+  const m=$('fMes').value,a=m+'-01',bm=lastDay(m),b=bm<maxDate()?bm:maxDate();
+  const wk=$('fSem').value,wkEnd=addD(wk,6);
+  const ols=$('fOl').value?[$('fOl').value]:OLS;
+  const R=rowsF(a,b), SES=sessions(a,b).filter(s=>ols.includes(s.ol)), PEO=people();
+  // asistencia de efectivos por OL
+  const att={};for(const r of REG){if(r.d<a||r.d>b)continue;(att[r.dni]=att[r.dni]||new Set()).add(r.d)}
+  const AS=ols.map(ol=>{const tr=SES.filter(s=>s.ol===ol).length;const ef=PEO.filter(p=>p.ol===ol&&p.cont==='Efectivo');const pres=ef.reduce((s,p)=>s+(att[p.dni]?att[p.dni].size:0),0);return{ol,tr,prog:programadas(ol,a,b),esp:ef.length*tr,pres,p:ef.length*tr?pres/(ef.length*tr):NaN}});
+  const trT=AS.reduce((s,x)=>s+x.tr,0),prT=AS.reduce((s,x)=>s+x.prog,0),esT=AS.reduce((s,x)=>s+x.esp,0),prsT=AS.reduce((s,x)=>s+x.pres,0);
+  // barrida semanal (semana elegida) y mensual
+  const wkSes={};for(const s of sessions(wk,wkEnd))(wkSes[s.ol]=wkSes[s.ol]||0,wkSes[s.ol]++);
+  const wkAtt={};for(const r of REG){if(r.d<wk||r.d>wkEnd)continue;(wkAtt[r.dni]=wkAtt[r.dni]||new Set()).add(r.d)}
+  const efW=PEO.filter(p=>p.cont==='Efectivo'&&wkSes[p.ol]);
+  const full=efW.filter(p=>(wkAtt[p.dni]?wkAtt[p.dni].size:0)>=wkSes[p.ol]).length;
+  const barr=PEO.filter(p=>att[p.dni]).length;
+  // NPS y tiempo
+  const avgCal=rs=>rs.length?rs.reduce((s,r)=>s+r.cal,0)/rs.length:NaN;
+  const durs=SES.map(s=>s.dur).filter(isFinite),avgDur=durs.length?durs.reduce((x,y)=>x+y,0)/durs.length:NaN;
+
+  $('sub').textContent=`Período ${ddmm(a)} al ${ddmm(b)}/${m.slice(0,4)} · ${fmt(R.length)} formularios · ${SRC_A}`;
+  const K=[
+    ['var(--c)','Team rooms realizadas',fmt(trT),`de ${fmt(prT)} programadas · ${pct(trT/prT)}`],
+    ['var(--g)','Asistencia efectivos',pct(prsT/esT),`${fmt(prsT)} de ${fmt(esT)} esperados`],
+    ['var(--a)','Barrida mensual',pct(PEO.length?barr/PEO.length:NaN),`${fmt(barr)} de ${fmt(PEO.length)} personas con ≥1 TR · ${fmt(PEO.length-barr)} pendientes`],
+    ['var(--o)','Barrida semanal 3/3',pct(efW.length?full/efW.length:NaN),`${fmt(full)} de ${fmt(efW.length)} efectivos · sem. ${ddmm(wk)}`],
+    ['var(--tol)','NPS Team Room',f2(avgCal(R))+' ★',`promedio de ${fmt(R.length)} respuestas`],
+    ['var(--rdv)','Tiempo promedio',mmss(avgDur)+' min',`${fmt(durs.length)} team rooms con tiempo`]];
+  let h=`<div class="kpis">${K.map(k=>`<div class="k" style="--x:${k[0]}"><div class="lab">${k[1]}</div><div class="val">${k[2]}</div><div class="det">${k[3]}</div></div>`).join('')}</div>`;
+
+  // fila 1: asistencia OL · TR por día · NPS
+  const S7=[1,2,3,4,5,6];
+  h+=`<div class="row r3">
+  <div class="card"><div class="head"><h2>Asistencia por operador</h2><small>efectivos presentes / esperados</small></div>
+   ${AS.map(x=>`<div class="bar"><div class="n"><span class="sw" style="background:${COL[x.ol]}"></span>${x.ol}</div><div class="tr"><div class="f" style="width:${(x.p||0)*100}%;background:${COL[x.ol]}"></div></div><div class="p">${pct(x.p)}<small>${fmt(x.pres)}/${fmt(x.esp)}</small></div></div>`).join('')}
+   <div class="head" style="margin-top:10px"><h2>Barrida mensual por operador</h2><small>personas con al menos 1 TR</small></div>
+   ${ols.map(ol=>{const g=PEO.filter(p=>p.ol===ol),ok=g.filter(p=>att[p.dni]).length;const v=g.length?ok/g.length:NaN;return`<div class="bar"><div class="n">${ol}</div><div class="tr"><div class="f" style="width:${(v||0)*100}%;background:${v>=1?'var(--g)':'var(--a)'}"></div></div><div class="p">${pct(v)}<small>${g.length-ok} pend.</small></div></div>`}).join('')}
+  </div>
+  <div class="card"><div class="head"><h2>Team rooms realizadas</h2><small>por operador y día · ${MESES[+m.slice(5)-1]}</small></div>
+   <table><thead><tr><th>OL</th>${S7.map(d=>`<th class="num">${DIAS[d]}</th>`).join('')}<th class="num">Real.</th><th class="num">Prog.</th><th class="num">%</th></tr></thead><tbody>
+   ${AS.map(x=>{const c=S7.map(d=>SES.filter(s=>s.ol===x.ol&&D(s.d).getDay()===d).length);return`<tr><td><span class="sw" style="background:${COL[x.ol]}"></span>${x.ol}</td>${c.map(v=>`<td class="num">${v||'<span class="na">–</span>'}</td>`).join('')}<td class="num"><b>${x.tr}</b></td><td class="num">${x.prog}</td><td class="num" style="color:${x.tr<x.prog?'var(--r)':'var(--g)'}">${pct(x.prog?x.tr/x.prog:NaN)}</td></tr>`}).join('')}
+   </tbody></table>
+   <div class="head" style="margin-top:12px"><h2>Team rooms por semana</h2><small>realizadas / programadas</small></div>
+   <table><thead><tr><th>Semana</th>${ols.map(ol=>`<th class="num">${ol}</th>`).join('')}</tr></thead><tbody>
+   ${weeksOf(m).map(w=>{const e=addD(w,5),aa=w<a?a:w,bb=e>b?b:e;return`<tr${w===wk?' style="background:var(--p3)"':''}><td>${ddmm(w)} al ${ddmm(e)}</td>${ols.map(ol=>{const r=SES.filter(s=>s.ol===ol&&s.d>=aa&&s.d<=bb).length,p=programadas(ol,aa,bb);return`<td class="num" style="color:${r<p?'var(--r)':'inherit'}">${r}/${p}</td>`}).join('')}</tr>`}).join('')}
+   </tbody></table>
+  </div>
+  <div class="card"><div class="head"><h2>NPS Team Room</h2><small>promedio de 1 a 5 estrellas</small></div>
+   ${(()=>{const A=avgCal(R),n=Math.round(A||0);return`<div style="display:flex;align-items:center;gap:14px"><div class="big">${f2(A)}</div><div><div class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></div><div class="det">${fmt(R.length)} respuestas</div></div></div>`})()}
+   <div class="cols" style="margin-top:10px">${ols.map(ol=>{const rr=R.filter(r=>r.ol===ol);return`<div class="mini"><div class="lab"><span class="sw" style="background:${COL[ol]}"></span>${ol}</div><b>${f2(avgCal(rr))}</b> <span class="det">${fmt(rr.length)} resp.</span></div>`}).join('')}</div>
+   ${(()=>{const top=(rs,k)=>{const C={};rs.forEach(r=>C[r.com]=(C[r.com]||0)+1);return Object.entries(C).sort((x,y)=>y[1]-x[1]).slice(0,k)};const low=R.filter(r=>r.cal<=3);
+     return`<div class="lab" style="margin-top:10px">Principales comentarios</div><div class="chips">${top(R,6).map(([c,n])=>`<span class="chip">${esc(c)}<b>${fmt(n)}</b></span>`).join('')}</div>
+     <div class="lab" style="margin-top:8px">Con calificación baja (1 a 3 ★)</div><div class="chips">${low.length?top(low,4).map(([c,n])=>`<span class="chip bad">${esc(c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="det">Sin respuestas bajas</span>'}</div>`})()}
+  </div></div>`;
+
+  // fila 2: barrida semanal por OL · tiempo
+  const segs=ols.map(ol=>{const g=PEO.filter(p=>p.ol===ol&&p.cont==='Efectivo');const t=wkSes[ol]||0;const c=[0,0,0,0];g.forEach(p=>{const n=Math.min(wkAtt[p.dni]?wkAtt[p.dni].size:0,3);const miss=Math.min(t-Math.min(n,t),3);c[miss]++});return{ol,t,g:g.length,c}});
+  const durW=weeksOf(m).map(w=>{const ds=sessions(w,addD(w,6)).filter(s=>ols.includes(s.ol)&&isFinite(s.dur)).map(s=>s.dur);return{w,v:ds.length?ds.reduce((x,y)=>x+y,0)/ds.length:NaN}});
+  const mxW=Math.max(...durW.map(x=>x.v||0),1);
+  h+=`<div class="row r3">
+  <div class="card"><div class="head"><h2>Barrida semanal por operador</h2><small>efectivos · semana ${ddmm(wk)} al ${ddmm(addD(wk,5))}</small></div>
+   ${segs.map(s=>`<div class="bar"><div class="n">${s.ol}</div><div class="tr"><div class="seg">${[['ok',0],['mid',1],['low',2],['zero',3]].map(([cl,i])=>s.c[i]?`<div class="${cl}" style="width:${s.c[i]/s.g*100}%" title="${s.c[i]} personas">${s.c[i]}</div>`:'').join('')}</div></div><div class="p">${pct(s.g?s.c[0]/s.g:NaN)}<small>${s.t} TR en la sem.</small></div></div>`).join('')}
+   <div class="legend"><span><span class="sw ok"></span>Todas las TR</span><span><span class="sw mid"></span>Le falta 1</span><span><span class="sw low"></span>Le faltan 2</span><span><span class="sw zero"></span>Le faltan 3</span></div>
+  </div>
+  <div class="card"><div class="head"><h2>Tiempo de team room por operador</h2><small>minutos por sesión</small></div>
+   ${(()=>{const v=ols.map(ol=>{const d=SES.filter(s=>s.ol===ol&&isFinite(s.dur)).map(s=>s.dur);return{ol,n:d.length,v:d.length?d.reduce((x,y)=>x+y,0)/d.length:NaN,mx:d.length?Math.max(...d):NaN}});const mx=Math.max(...v.map(x=>x.mx||0),1);
+     return v.map(x=>`<div class="bar"><div class="n">${x.ol}</div><div class="tr"><div class="f" style="width:${(x.v||0)/mx*100}%;background:${COL[x.ol]}"></div></div><div class="p">${mmss(x.v)}<small>máx ${mmss(x.mx)}</small></div></div>`).join('')})()}
+  </div>
+  <div class="card"><div class="head"><h2>Tiempo promedio por semana</h2><small>min:seg</small></div>
+   <div class="vbars">${durW.map(x=>`<div><span>${mmss(x.v)}</span><i style="height:${(x.v||0)/mxW*72}px"></i></div>`).join('')}</div>
+   <div class="vlab">${durW.map(x=>`<span>${ddmm(x.w)}</span>`).join('')}</div>
+  </div></div>`;
+
+  // fila 3: matriz de barrida por persona
+  const W=weeksOf(m);
+  const sesW={};for(const s of sessions(W[0],addD(W[W.length-1],6))){const w=monday(s.d);(sesW[w]=sesW[w]||{})[s.ol]=(sesW[w][s.ol]||0)+1}
+  const attW={};for(const r of REG){if(r.d<W[0]||r.d>addD(W[W.length-1],6))continue;const w=monday(r.d);const k=r.dni+'|'+w;(attW[k]=attW[k]||new Set()).add(r.d)}
+  const q=norm($('q')?$('q').value:'');
+  let L=PEO.map(p=>{const cells=W.map(w=>{const t=(sesW[w]||{})[p.ol]||0,n=attW[p.dni+'|'+w]?attW[p.dni+'|'+w].size:0;return{t,n}});const mes=att[p.dni]?att[p.dni].size:0;const trOl=SES.filter(s=>s.ol===p.ol).length;
+    const inc=p.cont==='Efectivo'&&cells.some(c=>c.t&&c.n<c.t);const cw=cells[W.indexOf(wk)];return{...p,cells,mes,trOl,pa:p.cont==='Efectivo'&&trOl?mes/trOl:NaN,barr:mes>0,inc,faltaSem:p.cont==='Efectivo'&&cw?Math.max(cw.t-cw.n,0):0}});
+  const nInc=L.filter(p=>p.faltaSem>0).length,nSin=L.filter(p=>!p.barr).length;
+  if(VIEW==='semana')L=L.filter(p=>p.faltaSem>0);else if(VIEW==='sin')L=L.filter(p=>!p.barr);
+  if(q)L=L.filter(p=>norm(p.nom).includes(q)||p.dni.includes(q));
+  L.sort((x,y)=>{let u=x[SORTK],v=y[SORTK];if(typeof u==='number'){u=isFinite(u)?u:-1;v=isFinite(v)?v:-1;return(u-v)*SORTD}return String(u).localeCompare(String(v))*SORTD});
+  const cls=c=>!c.t?'na':c.n>=c.t?'ok':c.t-c.n===1?'mid':c.t-c.n===2?'low':'zero';
+  const H=[['nom','Apellido y nombre'],['dni','DNI'],['ol','OL'],['cat','Categoría'],['cont','Contratación']];
+  h+=`<div class="card"><div class="head"><h2>Barrida del personal por persona y semana</h2><small>team rooms asistidas / realizadas por su OL en cada semana · agencia solo asiste con viaje</small></div>
+   <div class="toolbar"><div class="pill" id="pView">
+     <button type="button" data-v="todos" aria-pressed="${VIEW==='todos'}">Todo el personal (${fmt(PEO.length)})</button>
+     <button type="button" data-v="semana" aria-pressed="${VIEW==='semana'}">Les falta TR en la semana ${ddmm(wk)} (${fmt(nInc)})</button>
+     <button type="button" data-v="sin" aria-pressed="${VIEW==='sin'}">Sin barrer en el mes (${fmt(nSin)})</button></div>
+     <input type="search" id="q" placeholder="Buscar nombre o DNI" value="${esc($('q')?$('q').value:'')}" aria-label="Buscar persona">
+     <span class="legend" style="margin:0"><span><span class="sw ok"></span>Completa</span><span><span class="sw mid"></span>Falta 1</span><span><span class="sw low"></span>Faltan 2</span><span><span class="sw zero"></span>Faltan 3</span></span></div>
+   <div class="tw"><table class="wk"><thead><tr>${H.map(x=>`<th data-k="${x[0]}" style="cursor:pointer">${x[1]}${SORTK===x[0]?(SORTD>0?' ▲':' ▼'):''}</th>`).join('')}${W.map(w=>`<th class="c"${w===wk?' style="color:var(--a)"':''}>${ddmm(w)}</th>`).join('')}<th class="num" data-k="mes" style="cursor:pointer">TR mes${SORTK==='mes'?(SORTD>0?' ▲':' ▼'):''}</th><th class="num" data-k="pa" style="cursor:pointer">% asist.${SORTK==='pa'?(SORTD>0?' ▲':' ▼'):''}</th><th class="c" data-k="barr" style="cursor:pointer">Barrido mes</th></tr></thead><tbody>
+   ${L.map(p=>`<tr><td>${esc(p.nom)}</td><td>${esc(p.dni)}</td><td><span class="sw" style="background:${COL[p.ol]}"></span>${p.ol}</td><td>${esc(p.cat)}</td><td>${esc(p.cont)}</td>${p.cells.map(c=>`<td class="cell ${p.cont==='Efectivo'?cls(c):(c.n?'ok':'na')}">${c.t?(p.cont==='Efectivo'?`${c.n}/${c.t}`:c.n||'–'):'–'}</td>`).join('')}<td class="num">${p.mes}</td><td class="num">${pct(p.pa)}</td><td class="c"><span class="tag ${p.barr?'ok':'zero'}">${p.barr?'SÍ':'NO'}</span></td></tr>`).join('')||`<tr><td colspan="${8+W.length}" class="na">Nadie en esta vista.</td></tr>`}
+   </tbody></table></div></div>`;
+
+  $('app').innerHTML=h;
+  $('pView').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{VIEW=bt.dataset.v;render()});
+  $('q').oninput=()=>{const pos=$('q').selectionStart;render();$('q').focus();$('q').setSelectionRange(pos,pos)};
+  document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(SORTK===k)SORTD=-SORTD;else{SORTK=k;SORTD=['nom','dni','ol','cat','cont'].includes(k)?1:-1}render()});
+  $('foot').textContent=`Asistencia: ${SRC_A}. Nómina: ${SRC_N}. Asistencia y barrida semanal se miden sobre el personal efectivo; la barrida mensual incluye a todo el personal del filtro. Programadas según cronograma: RDV, TL y TOL lun-mié-sáb; ST lun-jue-sáb.`;
+}
+
+// ---------- carga ----------
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function readFile(f,cb){const r=new FileReader();r.onload=e=>{try{cb(sheetRows(new Uint8Array(e.target.result)))}catch(err){alertMsg('No se pudo leer '+f.name+': '+err.message)}};r.readAsArrayBuffer(f)}
+function alertMsg(t){$('sub').textContent=t;$('sub').style.color='var(--r)';setTimeout(()=>$('sub').style.color='',6000)}
+$('bAsis').onclick=()=>$('iAsis').click();$('bNom').onclick=()=>$('iNom').click();
+$('iAsis').onchange=e=>{const f=e.target.files[0];if(!f)return;readFile(f,json=>{try{const{out,bad}=parseAsis(json);REG=out;SRC_A=`cargada manualmente (${f.name})${bad?` · ${bad} filas descartadas`:''}`;save(LS_A,{s:SRC_A,r:REG});buildFilters();render()}catch(err){alertMsg('Base de asistencia: '+err.message)}});e.target.value=''};
+$('iNom').onchange=e=>{const f=e.target.files[0];if(!f)return;readFile(f,json=>{try{setNom(parseNom(json));SRC_N=`cargada manualmente (${f.name})`;save(LS_N,{s:SRC_N,r:NOM});render()}catch(err){alertMsg('Nómina: '+err.message)}});e.target.value=''};
+$('bReset').onclick=()=>{try{localStorage.removeItem(LS_A);localStorage.removeItem(LS_N)}catch(e){}init()};
+$('fMes').onchange=()=>{buildWeeks();render()};['fSem','fOl','fCont','fCat'].forEach(id=>$(id).onchange=render);
+
+async function fetchRows(url){const r=await fetch(url+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(url+' no encontrado');return sheetRows(new Uint8Array(await r.arrayBuffer()))}
+async function init(){
+  $('app').innerHTML='<div class="loading">Cargando base de asistencia…</div>';
+  try{
+    const la=load(LS_A),ln=load(LS_N);
+    if(ln&&ln.r&&ln.r.length){setNom(ln.r);SRC_N=ln.s}else{setNom(parseNom(await fetchRows('nomina.xlsx')));SRC_N='nomina.xlsx publicada'}
+    if(la&&la.r&&la.r.length){REG=la.r;SRC_A=la.s}else{REG=parseAsis(await fetchRows('base_asistencia.xlsx')).out;SRC_A='base_asistencia.xlsx publicada'}
+    buildFilters();render();
+  }catch(err){$('app').innerHTML=`<div class="loading">No se pudo cargar la base publicada (${esc(err.message)}).<br>Usá “Cargar asistencia” y “Cargar nómina”.</div>`}
+}
+if(window.XLSX)init();else window.addEventListener('load',()=>window.XLSX?init():($('app').innerHTML='<div class="loading">No se pudo cargar el lector de Excel. Revisá la conexión.</div>'));
+}
+</script>
+</body>
+</html>
