@@ -191,7 +191,7 @@ function render(){
   const wkSes={};for(const s of sessions(wk,wkEnd))(wkSes[s.ol]=wkSes[s.ol]||0,wkSes[s.ol]++);
   const wkAtt={};for(const r of REG){if(r.d<wk||r.d>wkEnd)continue;(wkAtt[r.dni]=wkAtt[r.dni]||new Set()).add(r.d)}
   const efW=PEO.filter(p=>p.cont==='Efectivo'&&wkSes[p.ol]);
-  const full=efW.filter(p=>(wkAtt[p.dni]?wkAtt[p.dni].size:0)>=wkSes[p.ol]).length;
+  const full=efW.filter(p=>(wkAtt[p.dni]?wkAtt[p.dni].size:0)>=wkSes[p.ol]).length,swept=efW.filter(p=>wkAtt[p.dni]&&wkAtt[p.dni].size>0).length;
   const barr=PEO.filter(p=>att[p.dni]).length;
   // NPS y tiempo
   const avgCal=rs=>rs.length?rs.reduce((s,r)=>s+r.cal,0)/rs.length:NaN;
@@ -202,7 +202,7 @@ function render(){
     ['var(--c)','Team rooms realizadas',fmt(trT),`de ${fmt(prT)} programadas · ${pct(trT/prT)}`],
     ['var(--g)','Asistencia efectivos',pct(prsT/esT),`${fmt(prsT)} de ${fmt(esT)} esperados`],
     ['var(--a)','Barrida mensual',pct(PEO.length?barr/PEO.length:NaN),`${fmt(barr)} de ${fmt(PEO.length)} personas con ≥1 TR · ${fmt(PEO.length-barr)} pendientes`],
-    ['var(--o)','Barrida semanal 3/3',pct(efW.length?full/efW.length:NaN),`${fmt(full)} de ${fmt(efW.length)} efectivos · sem. ${ddmm(wk)}`],
+    ['var(--o)','Barrida semanal',pct(efW.length?swept/efW.length:NaN),`${fmt(swept)} de ${fmt(efW.length)} efectivos con ≥1 TR · ${fmt(full)} con todas · sem. ${ddmm(wk)}`],
     ['var(--tol)','NPS Team Room',f2(avgCal(R))+' ★',`promedio de ${fmt(R.length)} respuestas`],
     ['var(--rdv)','Tiempo promedio',mmss(avgDur)+' min',`${fmt(durs.length)} team rooms con tiempo`]];
   let h=`<div class="kpis">${K.map(k=>`<div class="k" style="--x:${k[0]}"><div class="lab">${k[1]}</div><div class="val">${k[2]}</div><div class="det">${k[3]}</div></div>`).join('')}</div>`;
@@ -233,13 +233,13 @@ function render(){
   </div></div>`;
 
   // fila 2: barrida semanal por OL · tiempo
-  const segs=ols.map(ol=>{const g=PEO.filter(p=>p.ol===ol&&p.cont==='Efectivo');const t=wkSes[ol]||0;const c=[0,0,0,0];g.forEach(p=>{const n=Math.min(wkAtt[p.dni]?wkAtt[p.dni].size:0,3);const miss=Math.min(t-Math.min(n,t),3);c[miss]++});return{ol,t,g:g.length,c}});
+  const segs=ols.map(ol=>{const g=PEO.filter(p=>p.ol===ol&&p.cont==='Efectivo');const t=wkSes[ol]||0;const c=[0,0,0,0];let cz=0;g.forEach(p=>{const n=Math.min(wkAtt[p.dni]?wkAtt[p.dni].size:0,3);if(t&&!n){cz++;c[3]++;return}const miss=Math.min(t-Math.min(n,t),2);c[miss]++});return{ol,t,g:g.length,c,cz}});
   const durW=weeksOf(m).map(w=>{const ds=sessions(w,addD(w,6)).filter(s=>ols.includes(s.ol)&&isFinite(s.dur)).map(s=>s.dur);return{w,v:ds.length?ds.reduce((x,y)=>x+y,0)/ds.length:NaN}});
   const mxW=Math.max(...durW.map(x=>x.v||0),1);
   h+=`<div class="row r3">
-  <div class="card"><div class="head"><h2>Barrida semanal por operador</h2><small>efectivos · semana ${ddmm(wk)} al ${ddmm(addD(wk,5))}</small></div>
-   ${segs.map(s=>`<div class="bar"><div class="n">${s.ol}</div><div class="tr"><div class="seg">${[['ok',0],['mid',1],['low',2],['zero',3]].map(([cl,i])=>s.c[i]?`<div class="${cl}" style="width:${s.c[i]/s.g*100}%" title="${s.c[i]} personas">${s.c[i]}</div>`:'').join('')}</div></div><div class="p">${pct(s.g?s.c[0]/s.g:NaN)}<small>${s.t} TR en la sem.</small></div></div>`).join('')}
-   <div class="legend"><span><span class="sw ok"></span>Todas las TR</span><span><span class="sw mid"></span>Le falta 1</span><span><span class="sw low"></span>Le faltan 2</span><span><span class="sw zero"></span>Le faltan 3</span></div>
+  <div class="card"><div class="head"><h2>Barrida semanal por operador</h2><small>efectivos con ≥1 TR · semana ${ddmm(wk)} al ${ddmm(addD(wk,5))}</small></div>
+   ${segs.map(s=>`<div class="bar"><div class="n">${s.ol}</div><div class="tr"><div class="seg">${[['ok',0],['mid',1],['low',2],['zero',3]].map(([cl,i])=>s.c[i]?`<div class="${cl}" style="width:${s.c[i]/s.g*100}%" title="${s.c[i]} personas">${s.c[i]}</div>`:'').join('')}</div></div><div class="p">${pct(s.g?(s.g-s.cz)/s.g:NaN)}<small>${s.cz} sin TR</small></div></div>`).join('')}
+   <div class="legend"><span><span class="sw ok"></span>Todas las TR</span><span><span class="sw mid"></span>Le falta 1</span><span><span class="sw low"></span>Le faltan 2</span><span><span class="sw zero"></span>Sin TR (no barrido)</span></div>
   </div>
   <div class="card"><div class="head"><h2>Tiempo de team room por operador</h2><small>minutos por sesión</small></div>
    ${(()=>{const v=ols.map(ol=>{const d=SES.filter(s=>s.ol===ol&&isFinite(s.dur)).map(s=>s.dur);return{ol,n:d.length,v:d.length?d.reduce((x,y)=>x+y,0)/d.length:NaN,mx:d.length?Math.max(...d):NaN}});const mx=Math.max(...v.map(x=>x.mx||0),1);
@@ -256,20 +256,20 @@ function render(){
   const attW={};for(const r of REG){if(r.d<W[0]||r.d>addD(W[W.length-1],6))continue;const w=monday(r.d);const k=r.dni+'|'+w;(attW[k]=attW[k]||new Set()).add(r.d)}
   const q=norm($('q')?$('q').value:'');
   let L=PEO.map(p=>{const cells=W.map(w=>{const t=(sesW[w]||{})[p.ol]||0,n=attW[p.dni+'|'+w]?attW[p.dni+'|'+w].size:0;return{t,n}});const mes=att[p.dni]?att[p.dni].size:0;const trOl=SES.filter(s=>s.ol===p.ol).length;
-    const inc=p.cont==='Efectivo'&&cells.some(c=>c.t&&c.n<c.t);const cw=cells[W.indexOf(wk)];return{...p,cells,mes,trOl,pa:p.cont==='Efectivo'&&trOl?mes/trOl:NaN,barr:mes>0,inc,faltaSem:p.cont==='Efectivo'&&cw?Math.max(cw.t-cw.n,0):0}});
+    const inc=p.cont==='Efectivo'&&cells.some(c=>c.t&&c.n<c.t);const cw=cells[W.indexOf(wk)];return{...p,cells,mes,trOl,pa:p.cont==='Efectivo'&&trOl?mes/trOl:NaN,barr:mes>0,inc,faltaSem:p.cont==='Efectivo'&&cw&&cw.t&&!cw.n?1:0}});
   const nInc=L.filter(p=>p.faltaSem>0).length,nSin=L.filter(p=>!p.barr).length;
   if(VIEW==='semana')L=L.filter(p=>p.faltaSem>0);else if(VIEW==='sin')L=L.filter(p=>!p.barr);
   if(q)L=L.filter(p=>norm(p.nom).includes(q)||p.dni.includes(q));
   L.sort((x,y)=>{let u=x[SORTK],v=y[SORTK];if(typeof u==='number'){u=isFinite(u)?u:-1;v=isFinite(v)?v:-1;return(u-v)*SORTD}return String(u).localeCompare(String(v))*SORTD});
-  const cls=c=>!c.t?'na':c.n>=c.t?'ok':c.t-c.n===1?'mid':c.t-c.n===2?'low':'zero';
+  const cls=c=>!c.t?'na':!c.n?'zero':c.n>=c.t?'ok':c.t-c.n===1?'mid':'low';
   const H=[['nom','Apellido y nombre'],['dni','DNI'],['ol','OL'],['cat','Categoría'],['cont','Contratación']];
   h+=`<div class="card"><div class="head"><h2>Barrida del personal por persona y semana</h2><small>team rooms asistidas / realizadas por su OL en cada semana · agencia solo asiste con viaje</small></div>
    <div class="toolbar"><div class="pill" id="pView">
      <button type="button" data-v="todos" aria-pressed="${VIEW==='todos'}">Todo el personal (${fmt(PEO.length)})</button>
-     <button type="button" data-v="semana" aria-pressed="${VIEW==='semana'}">Les falta TR en la semana ${ddmm(wk)} (${fmt(nInc)})</button>
+     <button type="button" data-v="semana" aria-pressed="${VIEW==='semana'}">Sin TR en la semana ${ddmm(wk)} (${fmt(nInc)})</button>
      <button type="button" data-v="sin" aria-pressed="${VIEW==='sin'}">Sin barrer en el mes (${fmt(nSin)})</button></div>
      <input type="search" id="q" placeholder="Buscar nombre o DNI" value="${esc($('q')?$('q').value:'')}" aria-label="Buscar persona">
-     <span class="legend" style="margin:0"><span><span class="sw ok"></span>Completa</span><span><span class="sw mid"></span>Falta 1</span><span><span class="sw low"></span>Faltan 2</span><span><span class="sw zero"></span>Faltan 3</span></span></div>
+     <span class="legend" style="margin:0"><span><span class="sw ok"></span>Completa</span><span><span class="sw mid"></span>Falta 1</span><span><span class="sw low"></span>Faltan 2</span><span><span class="sw zero"></span>Sin TR</span></span></div>
    <div class="tw"><table class="wk"><thead><tr>${H.map(x=>`<th data-k="${x[0]}" style="cursor:pointer">${x[1]}${SORTK===x[0]?(SORTD>0?' ▲':' ▼'):''}</th>`).join('')}${W.map(w=>`<th class="c"${w===wk?' style="color:var(--a)"':''}>${ddmm(w)}</th>`).join('')}<th class="num" data-k="mes" style="cursor:pointer">TR mes${SORTK==='mes'?(SORTD>0?' ▲':' ▼'):''}</th><th class="num" data-k="pa" style="cursor:pointer">% asist.${SORTK==='pa'?(SORTD>0?' ▲':' ▼'):''}</th><th class="c" data-k="barr" style="cursor:pointer">Barrido mes</th></tr></thead><tbody>
    ${L.map(p=>`<tr><td>${esc(p.nom)}</td><td>${esc(p.dni)}</td><td><span class="sw" style="background:${COL[p.ol]}"></span>${p.ol}</td><td>${esc(p.cat)}</td><td>${esc(p.cont)}</td>${p.cells.map(c=>`<td class="cell ${p.cont==='Efectivo'?cls(c):(c.n?'ok':'na')}">${c.t?(p.cont==='Efectivo'?`${c.n}/${c.t}`:c.n||'–'):'–'}</td>`).join('')}<td class="num">${p.mes}</td><td class="num">${pct(p.pa)}</td><td class="c"><span class="tag ${p.barr?'ok':'zero'}">${p.barr?'SÍ':'NO'}</span></td></tr>`).join('')||`<tr><td colspan="${8+W.length}" class="na">Nadie en esta vista.</td></tr>`}
    </tbody></table></div></div>`;
@@ -278,7 +278,7 @@ function render(){
   $('pView').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{VIEW=bt.dataset.v;render()});
   $('q').oninput=()=>{const pos=$('q').selectionStart;render();$('q').focus();$('q').setSelectionRange(pos,pos)};
   document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(SORTK===k)SORTD=-SORTD;else{SORTK=k;SORTD=['nom','dni','ol','cat','cont'].includes(k)?1:-1}render()});
-  $('foot').textContent=`Asistencia: ${SRC_A}. Nómina: ${SRC_N}. Asistencia y barrida semanal se miden sobre el personal efectivo; la barrida mensual incluye a todo el personal del filtro. Programadas según cronograma: RDV, TL y TOL lun-mié-sáb; ST lun-jue-sáb.`;
+  $('foot').textContent=`Asistencia: ${SRC_A}. Nómina: ${SRC_N}. Asistencia y barrida semanal (al menos 1 TR por semana) se miden sobre el personal efectivo; la barrida mensual incluye a todo el personal del filtro. Programadas según cronograma: RDV, TL y TOL lun-mié-sáb; ST lun-jue-sáb.`;
 }
 
 // ---------- carga ----------
